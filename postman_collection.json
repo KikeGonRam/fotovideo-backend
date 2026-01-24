@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "FV Media API",
+    "_postman_id": "fv-media-api",
+    "description": "Colección para probar endpoints de media con tests automatizados",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "last_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Upload Media",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "test_assets/sample.png"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/media/upload",
+          "host": ["{{base_url}}"],
+          "path": ["api","v1","media","upload"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "var json = pm.response.json();",
+              "pm.test(\"Response has id\", function(){",
+              "  pm.expect(json.id).to.be.a('string');",
+              "});",
+              "pm.environment.set('last_id', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Media",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/media",
+          "host": ["{{base_url}}"],
+          "path": ["api","v1","media"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Body is array\", function(){",
+              "  pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Media",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/media/{{last_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api","v1","media","{{last_id}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var code = pm.response.code;",
+              "pm.test(\"Status is 200 or 404\", function(){",
+              "  pm.expect(code).to.be.oneOf([200,404]);",
+              "});",
+              "if(code === 200){",
+              "  var json = pm.response.json();",
+              "  pm.test(\"Deleted id matches last_id\", function(){",
+              "    pm.expect(json.deleted).to.eql(pm.environment.get('last_id'));",
+              "  });",
+              "} else {",
+              "  pm.test(\"Not found returns detail\", function(){",
+              "    pm.expect(pm.response.json().detail).to.exist;",
+              "  });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}
