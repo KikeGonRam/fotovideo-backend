@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/KikeGonRam/fotovideo-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/KikeGonRam/fotovideo-backend/actions/workflows/ci.yml)
 
+[![Docs](https://github.com/KikeGonRam/fotovideo-backend/actions/workflows/deploy-docs.yml/badge.svg)](https://KikeGonRam.github.io/fotovideo-backend/)
+[![GHCR](https://img.shields.io/badge/ghcr-ghcr.io%2FKikeGonRam%2Ffotovideo--backend-blue)](https://ghcr.io/packages)
+
 
 Instrucciones rápidas:
 
