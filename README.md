@@ -83,6 +83,23 @@ Notas:
 - El servicio `backend` expone el puerto `8000` y monta `backend/media` en el contenedor en `/data/media`.
 - La variable `MONGO_URI` dentro del contenedor apunta a `mongodb://mongo:27017`.
 
+Newman report (CI):
+
+- GitHub Actions genera el reporte HTML de Newman (`backend/reports/newman-report.html`) y lo sube como artefacto en cada ejecución del workflow `CI`.
+- Para descargar el reporte: en GitHub, visita `Actions` → selecciona la ejecución → `Artifacts` → `newman-report`.
+
+Docker image (publicación automática):
+
+- Se añadió un workflow `Publish Docker image` que construye la imagen desde `backend/` y la publica en GitHub Container Registry `ghcr.io/<owner>/fotovideo-backend:latest` cuando haces push a `main`.
+- Para usar la imagen publicada (reemplaza `<owner>` por el propietario del repo):
+
+```powershell
+docker pull ghcr.io/<owner>/fotovideo-backend:latest
+docker run -p 8000:8000 --env MONGO_URI="mongodb://mongo:27017" ghcr.io/<owner>/fotovideo-backend:latest
+```
+
+Nota: la publicación requiere que el repositorio tenga permisos de `packages` habilitados; el workflow usa `GITHUB_TOKEN` para autenticarse automáticamente.
+
 Pre-commit / Linters:
 
 - Instalar `pre-commit` y hooks:
