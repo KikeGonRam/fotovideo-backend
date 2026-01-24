@@ -21,7 +21,11 @@ def save_file_bytes(content: bytes, filename: str, content_type: str) -> str:
 
 async def save_file(upload_file) -> str:
     content = await upload_file.read()
-    return save_file_bytes(content, upload_file.filename, upload_file.content_type or "")
+    return save_file_bytes(
+        content,
+        upload_file.filename,
+        upload_file.content_type or "",
+    )
 
 
 def delete_file(path: str) -> None:

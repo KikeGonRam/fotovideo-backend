@@ -11,7 +11,12 @@ class MediaService:
     async def upload_media(self, upload_file) -> dict:
         content = await upload_file.read()
         size = len(content)
-        dest_path = save_file_bytes(content, upload_file.filename, upload_file.content_type or "")
+        content_type = upload_file.content_type or ""
+        dest_path = save_file_bytes(
+            content,
+            upload_file.filename,
+            content_type,
+        )
         filename = os.path.basename(dest_path)
         doc = MediaModel(
             filename=filename,

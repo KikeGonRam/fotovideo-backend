@@ -1,4 +1,3 @@
-from datetime import timedelta
 from app.core.config import get_env
 
 MONGO_URI = get_env("MONGO_URI", "mongodb://localhost:27017")
