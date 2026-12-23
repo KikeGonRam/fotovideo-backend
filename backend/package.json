@@ -1,5 +1,5 @@
 {
   "dependencies": {
-    "newman-reporter-htmlextra": "^1.22.5"
+    "newman-reporter-htmlextra": "^1.23.1"
   }
 }
