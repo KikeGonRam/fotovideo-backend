@@ -1,15 +1,8 @@
 name: FV
 channels:
-  - defaults
+  - conda-forge
 dependencies:
-  - python=3.11
+  - python=3.12
   - pip
   - pip:
-    - fastapi>=0.95
-    - uvicorn[standard]>=0.22
-    - motor>=3.1
-    - pydantic>=2.0
-    - python-multipart
-    - pytest
-    - httpx
-    - python-dotenv
+      - -r requirements-dev.txt

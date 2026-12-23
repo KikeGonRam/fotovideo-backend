@@ -7,6 +7,7 @@ cd backend
 python export_openapi.py
 ```
 """
+
 import json
 from pathlib import Path
 

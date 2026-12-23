@@ -3,12 +3,12 @@
 Inserta documentos marcados con `fixture: True` y reemplaza los previos.
 Usar en CI antes de ejecutar pruebas para garantizar datos conocidos.
 """
-import os
+
 import asyncio
+import os
 from datetime import datetime
 
 from motor.motor_asyncio import AsyncIOMotorClient
-
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 DATABASE_NAME = os.getenv("DATABASE_NAME", "fv_media")
