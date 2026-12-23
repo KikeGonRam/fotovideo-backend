@@ -1,132 +1,123 @@
-# Backend FV
+# fotovideo-backend
 
 [![CI](https://github.com/KikeGonRam/fotovideo-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/KikeGonRam/fotovideo-backend/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-[![Docs](https://github.com/KikeGonRam/fotovideo-backend/actions/workflows/deploy-docs.yml/badge.svg)](https://KikeGonRam.github.io/fotovideo-backend/)
-[![GHCR](https://img.shields.io/badge/ghcr-ghcr.io%2FKikeGonRam%2Ffotovideo--backend-blue)](https://ghcr.io/packages)
+API REST para subir, listar y borrar fotos y videos. Está hecha con FastAPI y guarda los metadatos en MongoDB (driver asíncrono Motor); los archivos se guardan en disco.
 
+![Documentación interactiva de la API (Swagger)](docs/capturas/swagger.png)
 
-Instrucciones rápidas:
+## Qué hace
 
-- Crear entorno Conda desde `environment.yml`:
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/v1/health` | Estado del servicio |
+| POST | `/api/v1/media/upload` | Sube un archivo (`multipart/form-data`, campo `file`) |
+| GET | `/api/v1/media?limit=100&skip=0` | Lista los archivos, del más nuevo al más antiguo, con paginación |
+| DELETE | `/api/v1/media/{id}` | Borra el archivo y su registro |
 
-```powershell
-conda env create -f backend/environment.yml
-conda activate FV
+Formatos aceptados: JPEG, PNG y WebP (imágenes), MP4 y MOV (videos).
+
+### Cómo se valida una subida
+
+El servidor no confía en lo que declara el cliente:
+
+- El tipo real se detecta por la firma binaria del contenido (no por el `Content-Type` ni por la extensión del nombre).
+- La extensión con la que se guarda se deriva del tipo detectado y el nombre en disco es un UUID, así que un nombre malicioso nunca llega al sistema de archivos.
+- El tamaño se comprueba mientras se lee: se leen como máximo `MAX_FILE_SIZE + 1` bytes y, si se pasa, se responde 413 sin guardar nada.
+
+| Código | Cuándo |
+|---|---|
+| 200 | Archivo guardado |
+| 413 | Supera `MAX_FILE_SIZE` |
+| 415 | El contenido no es un formato permitido |
+| 422 | Falta el campo `file` o los parámetros de paginación son inválidos |
+| 404 | Al borrar: el id no existe o no es un identificador válido |
+
+Ejemplo:
+
+```bash
+curl -F "file=@test_assets/sample.png" http://localhost:8000/api/v1/media/upload
 ```
 
-- Ejecutar la app:
+## Arranque rápido
 
-```powershell
-cd backend
-uvicorn app.main:app --reload --port 8000
+### Con Docker (recomendado)
+
+```bash
+docker compose up --build
 ```
 
-La API base está en `/api/v1`.
+Levanta MongoDB 7 y la API en `http://localhost:8000` (puertos publicados solo en `127.0.0.1`). La documentación interactiva queda en `/docs` y `/redoc`. Los archivos subidos persisten en el volumen `media-data`.
 
-Postman:
+### Sin Docker
 
-- La colección de Postman está en `backend/postman_collection.json`. Importarla en Postman y ejecutar los casos descritos.
+Requiere Python 3.12 y un MongoDB accesible.
 
-Tests:
-
-- Para ejecutar las pruebas unitarias (Pytest):
-
-```powershell
-cd backend
-pytest -q
+```bash
+python -m venv .venv
+source .venv/bin/activate        # En Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+cp .env.example .env             # Ajusta MONGO_URI si hace falta
+uvicorn app.main:app --reload
 ```
 
-Variables de entorno:
+También hay un `environment.yml` para Conda.
 
-- Copiar `.env.example` a `.env` y ajustar `MONGO_URI` si usas MongoDB remoto.
- - Copiar `.env.example` a `.env` y ajustar `MONGO_URI` si usas MongoDB remoto.
+## Configuración
 
-Postman / Newman (ejecución local):
+Variables de entorno (ver `.env.example`):
 
-- Importa `backend/postman_collection.json` en Postman y `backend/postman_env.json` como entorno.
-- Para ejecutar la colección localmente con Newman (requiere Node.js + npm):
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `MONGO_URI` | `mongodb://localhost:27017` | Conexión a MongoDB |
+| `DATABASE_NAME` | `fv_media` | Base de datos |
+| `MEDIA_DIR` | `media` | Carpeta donde se guardan los archivos |
+| `MAX_FILE_SIZE` | `10485760` | Tamaño máximo por archivo, en bytes (10 MB) |
 
-```powershell
-# instalar newman (solo una vez)
-npm install -g newman
+## Estructura
 
-# ejecutar la colección usando la variable base_url del entorno
-newman run backend/postman_collection.json -e postman_env.json
+```
+app/
+  api/v1/routes/     Rutas HTTP (health, media)
+  core/              Configuracion y errores de dominio
+  db/                Conexion a MongoDB y repositorio
+  models/ schemas/   Modelo de documento y esquemas de respuesta
+  services/          Logica: validar, guardar y borrar
+  utils/             Deteccion de tipo por contenido y manejo de archivos
+  tests/             Pruebas
+scripts/             Utilidades (fixtures, prueba de carga, reporte)
+docs/                API, pruebas, CI y OpenAPI exportado
 ```
 
-CI (GitHub Actions):
+Las rutas solo traducen HTTP; la lógica vive en `MediaService`, que recibe su repositorio y sus límites por parámetro, por eso las pruebas lo ejercitan sin base de datos real.
 
-- El workflow `.github/workflows/ci.yml` instala dependencias Python, arranca Uvicorn, ejecuta `pytest` y luego corre la colección Postman con `newman`.
-- El workflow también arranca un servicio `mongo:5.0` y exporta `MONGO_URI=mongodb://localhost:27017` y `DATABASE_NAME=fv_media` para que las pruebas y la app usen la base de datos en CI.
+## Pruebas y calidad
 
-Documentación generada:
-
-- Ver la documentación en `backend/docs/`.
-- El OpenAPI JSON se puede exportar con `python export_openapi.py` y quedará en `backend/docs/openapi.json`.
-
-Notas sobre MongoDB en CI:
-
-- Si necesitas datos iniciales, añade un paso en el workflow para cargar fixtures (ejecutando un script Python que inserte documentos).
-- Para usar MongoDB remoto (Atlas) en CI, guarda `MONGO_URI` como secreto (`MONGO_URI`) y referencia `secrets.MONGO_URI` en el workflow.
-
-Docker (recomendado para entornos locales y despliegue):
-
-Construir y correr con Docker Compose desde la raíz del repo:
-
-```powershell
-# construir y arrancar mongo + backend
-docker compose up --build -d
-
-# detener
-docker compose down
+```bash
+pytest --cov           # pruebas con cobertura
+ruff check . && ruff format --check .
 ```
 
-Notas:
-- El servicio `backend` expone el puerto `8000` y monta `backend/media` en el contenedor en `/data/media`.
-- La variable `MONGO_URI` dentro del contenedor apunta a `mongodb://mongo:27017`.
+- La mayoría de las pruebas usan un repositorio falso en memoria y una carpeta temporal: validan formatos, firma binaria, límites de tamaño, paginación y que nunca se borre un archivo fuera de la carpeta de medios.
+- `test_repo_mongo.py` prueba el repositorio contra un MongoDB real en una base temporal; se omite solo si no hay MongoDB disponible. En CI siempre corre.
+- La CI exige 90 % de cobertura mínima, además de la colección de Postman con Newman, el análisis de dependencias con `pip-audit` y la construcción de la imagen Docker (ver `docs/CI.md`).
 
-Newman report (CI):
+## Seguridad
 
-- GitHub Actions genera el reporte HTML de Newman (`backend/reports/newman-report.html`) y lo sube como artefacto en cada ejecución del workflow `CI`.
-- Para descargar el reporte: en GitHub, visita `Actions` → selecciona la ejecución → `Artifacts` → `newman-report`.
+Lee `SECURITY.md`: la API no incluye autenticación ni CORS, así que debe publicarse detrás de un proxy o en una red de confianza. Dependabot revisa dependencias de pip, Docker, Actions y npm cada semana.
 
-Docker image (publicación automática):
+## Documentación adicional
 
-- Se añadió un workflow `Publish Docker image` que construye la imagen desde `backend/` y la publica en GitHub Container Registry `ghcr.io/<owner>/fotovideo-backend:latest` cuando haces push a `main`.
-- Para usar la imagen publicada (reemplaza `<owner>` por el propietario del repo):
+- [API](docs/API.md)
+- [Pruebas](docs/Testing.md)
+- [Postman y Newman](docs/Postman.md)
+- [CI](docs/CI.md)
+- [OpenAPI exportado](docs/openapi.json) (se regenera con `python export_openapi.py`)
 
-```powershell
-docker pull ghcr.io/<owner>/fotovideo-backend:latest
-docker run -p 8000:8000 --env MONGO_URI="mongodb://mongo:27017" ghcr.io/<owner>/fotovideo-backend:latest
-```
+## Licencia
 
-Nota: la publicación requiere que el repositorio tenga permisos de `packages` habilitados; el workflow usa `GITHUB_TOKEN` para autenticarse automáticamente.
-
-Pre-commit / Linters:
-
-- Instalar `pre-commit` y hooks:
-
-```powershell
-pip install pre-commit
-pre-commit install
-pre-commit run --all-files
-```
-
-- Reglas incluidas: `ruff`, `black`, `trailing-whitespace`, `end-of-file-fixer`, `check-yaml`.
-
-Makefile:
-
-- Desde la raíz del repo puedes usar el `Makefile` para tareas comunes:
-
-```powershell
-make run        # inicia la app con uvicorn (local)
-make test       # ejecuta pytest
-make newman     # ejecuta la colección Postman con newman
-make export-openapi
-make load-fixtures
-make teardown
-make build-docker
-make up         # docker compose up
-make down       # docker compose down
-```
+Ver [LICENSE](LICENSE).

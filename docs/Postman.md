@@ -1,17 +1,15 @@
-# Postman / Newman
+# Postman y Newman
 
-Importar colección: `backend/postman_collection.json`.
-Importar entorno: `backend/postman_env.json`.
+Archivos: `postman_collection.json` y `postman_env.json` (variable `base_url`).
 
-Ejecución local (requiere Node.js y newman):
+La coleccion hace tres cosas en orden: sube `test_assets/sample.png`, guarda el `id` devuelto, lista los medios y borra el que se subio.
 
-```powershell
-npm install -g newman
-cd backend
-newman run postman_collection.json -e postman_env.json
+Con la API en marcha y MongoDB disponible:
+
+```bash
+npx newman run postman_collection.json -e postman_env.json --working-dir .
 ```
 
-Notas:
-- La colección contiene tests que validan status codes y estructura de respuestas.
-- El request `Upload Media` usa `test_assets/sample.jpg` como archivo de ejemplo.
-- En CI se usa `newman run backend/postman_collection.json --env-var "base_url=http://localhost:8000"`.
+`--working-dir .` es necesario para que Newman encuentre `test_assets/sample.png`.
+
+Para un reporte HTML, instala `newman-reporter-htmlextra` (ver `backend/package.json`) y agrega `-r htmlextra`.

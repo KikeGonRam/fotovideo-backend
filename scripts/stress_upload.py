@@ -1,10 +1,10 @@
-from pathlib import Path
 import argparse
+import mimetypes
 import time
+from pathlib import Path
 from statistics import mean
 
 from fastapi.testclient import TestClient
-import mimetypes
 
 from app.main import app
 
@@ -47,7 +47,7 @@ def main(count: int):
                     pass
 
             if (i + 1) % 50 == 0:
-                print(f"Completed {i+1}/{count} uploads")
+                print(f"Completed {i + 1}/{count} uploads")
 
     print("\nStress test summary")
     print("Total:", count)

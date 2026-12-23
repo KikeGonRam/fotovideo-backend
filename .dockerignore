@@ -1,0 +1,11 @@
+.git
+.github
+**/__pycache__
+.venv
+node_modules
+media
+reports
+docs
+test_assets
+.env
+*.md
