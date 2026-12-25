@@ -8,13 +8,6 @@ from app.api.v1.routes.media import get_media_service
 from app.main import app
 from app.services.media_service import MediaService
 
-# Cabeceras mínimas de cada formato (basta con los primeros bytes para reconocerlos).
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
-JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 32
-WEBP = b"RIFF\x00\x00\x00\x00WEBP" + b"\x00" * 32
-MP4 = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 32
-MOV = b"\x00\x00\x00\x14ftypqt  " + b"\x00" * 32
-
 
 class FakeRepo:
     """Sustituto en memoria de `MediaRepo` con el mismo comportamiento observable."""

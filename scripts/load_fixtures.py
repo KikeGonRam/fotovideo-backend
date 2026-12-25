@@ -6,7 +6,7 @@ Usar en CI antes de ejecutar pruebas para garantizar datos conocidos.
 
 import asyncio
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from motor.motor_asyncio import AsyncIOMotorClient
 
@@ -28,7 +28,7 @@ async def load_fixtures():
             "content_type": "image/jpeg",
             "size": 1024,
             "path": "media/images/fixture1.jpg",
-            "created_at": datetime.utcnow(),
+            "created_at": datetime.now(UTC),
             "fixture": True,
         },
         {
@@ -36,7 +36,7 @@ async def load_fixtures():
             "content_type": "video/mp4",
             "size": 2048,
             "path": "media/videos/fixture2.mp4",
-            "created_at": datetime.utcnow(),
+            "created_at": datetime.now(UTC),
             "fixture": True,
         },
     ]
