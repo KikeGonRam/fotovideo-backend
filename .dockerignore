@@ -4,7 +4,8 @@
 .venv
 node_modules
 media
-reports
+tests
+scripts
 docs
 test_assets
 .env

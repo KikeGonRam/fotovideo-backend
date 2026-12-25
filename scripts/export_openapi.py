@@ -1,11 +1,6 @@
-"""Exporta el esquema OpenAPI de la aplicación a `docs/openapi.json`.
+"""Exporta el esquema OpenAPI a `docs/referencia/openapi.json`.
 
-Ejecutar desde la raíz del proyecto (donde está la carpeta `backend`):
-
-```powershell
-cd backend
-python export_openapi.py
-```
+Uso, desde la raíz del repo: `python -m scripts.export_openapi`
 """
 
 import json
@@ -15,10 +10,10 @@ from app.main import app
 
 
 def main():
-    out = Path("docs") / "openapi.json"
+    out = Path("docs") / "referencia" / "openapi.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     schema = app.openapi()
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(schema, f, ensure_ascii=False, indent=2)
     print(f"OpenAPI exported to {out}")
 

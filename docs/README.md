@@ -1,8 +1,27 @@
-# Documentacion
+# Documentación de fotovideo-backend · API de fotos y videos
 
-- [API](API.md): endpoints, formatos, codigos de respuesta y ejemplos.
-- [Pruebas](Testing.md): como correr las pruebas y que cubre cada archivo.
-- [Postman y Newman](Postman.md): coleccion de pruebas de contrato.
-- [CI](CI.md): que hace cada job del workflow.
-- `openapi.json`: esquema OpenAPI, generado con `python export_openapi.py`.
-- `capturas/`: imagenes usadas en el README.
+Cada tema tiene una sola guía. Si una guía y el código no coinciden, vale el código.
+
+## Manual
+
+| Necesidad | Guía |
+| --- | --- |
+| Presentación del proyecto | [README](../README.md) |
+| Instalar y configurar | [Instalación](manual/INSTALACION.md) |
+
+## Referencia técnica
+
+| Necesidad | Guía |
+| --- | --- |
+| Rutas, errores y ejemplos | [API](referencia/API.md) |
+| Capas, carpetas y recorrido de una subida | [Arquitectura](referencia/ARQUITECTURA.md) |
+| Qué se guarda de cada archivo | [Base de datos](referencia/BASE_DE_DATOS.md) |
+| Niveles, matriz, Postman y evidencia | [Pruebas](referencia/PRUEBAS.md) |
+| Por qué está hecho así y sus límites | [Decisiones](referencia/DECISIONES.md) |
+
+## Colaboración
+
+| Necesidad | Guía |
+| --- | --- |
+| Preparar un cambio | [Contribuir](../CONTRIBUTING.md) |
+| Avisar de un fallo de seguridad | [Seguridad](../SECURITY.md) |

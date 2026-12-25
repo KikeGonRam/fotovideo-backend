@@ -70,7 +70,7 @@ jobs:
           cat uvicorn.log
           exit 1
       - name: Coleccion Postman con Newman
-        run: npx --yes newman@6 run postman_collection.json -e postman_env.json --working-dir .
+        run: npx --yes newman@6 run tests/postman/coleccion.json -e tests/postman/entorno.json --working-dir .
 
   docker:
     runs-on: ubuntu-latest

@@ -83,6 +83,6 @@ def render_html(report: dict) -> str:
 if __name__ == "__main__":
     rep = run_collection()
     out = render_html(rep)
-    p = Path(__file__).resolve().parents[1] / "newman_report.html"
+    p = Path(__file__).resolve().parents[1] / "tests" / "postman" / "informes" / "newman-basico.html"
     p.write_text(out, encoding="utf-8")
     print("Wrote report to", p)
